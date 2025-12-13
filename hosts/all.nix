@@ -38,6 +38,10 @@
       tmux
       ripgrep
       git
+      htop
     ];
+    shell = pkgs.zsh;
   };
+  programs.zsh.enable = true;
+  services.udisks2.enable = true;
 }

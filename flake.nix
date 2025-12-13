@@ -2,7 +2,7 @@
   description = "A simple NixOS flake";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-25.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-25.11";
   };
 
   outputs = { self, nixpkgs, ... }@inputs: {
@@ -11,8 +11,10 @@
         ./hosts/vm/default.nix
       ];
     };
-    nixosConfigurations.home-assistent = nixpkgs.lib.nixosSystem {
-      modules = [./hosts/home-assistent/default.nix]; 
+    nixosConfigurations."home-assistant" = nixpkgs.lib.nixosSystem {
+      modules = [
+	./hosts/home-assistant/default.nix
+      ]; 
     };
   };
 }
