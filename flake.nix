@@ -16,5 +16,10 @@
 	./hosts/home-assistant/default.nix
       ]; 
     };
+    nixosConfigurations.traveler = nixpkgs.lib.nixosSystem {
+      modules = [
+	./hosts/traveler/default.nix
+      ]; 
+    };
   };
 }
