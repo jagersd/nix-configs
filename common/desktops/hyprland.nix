@@ -5,7 +5,7 @@
     withUWSM = true;
     xwayland.enable = true;
   };
-  security.polkit.enable = true;
+  #security.polkit.enable = true;
   environment.systemPackages = with pkgs; [
     waybar
     wofi
@@ -15,5 +15,12 @@
     networkmanagerapplet
     pavucontrol
     wl-clip-persist
+    hyprpaper
+    hyprpolkitagent
+    hypridle
+    hyprlock
+    hyprpicker
+    hyprpaper
+    swaynotificationcenter
   ];
 }

@@ -56,6 +56,13 @@
      nodejs_22
   ];
 
+  programs.steam = {
+    enable = true;
+    remotePlay.openFirewall = false;
+    dedicatedServer.openFirewall = false;
+    localNetworkGameTransfers.openFirewall = false;
+  };
+
   services.openssh.enable = true;
 
   system.stateVersion = "25.11"; 
