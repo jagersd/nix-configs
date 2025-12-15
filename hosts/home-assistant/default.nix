@@ -4,6 +4,7 @@
   imports =
     [ 
       ../all.nix
+      ../../common/docker.nix
       ./hardware-configuration.nix
     ];
 
@@ -28,16 +29,25 @@
     btop
   ];
 
-  fileSystems."/mnt/external-ssd" = {
+  fileSystems."/home/stefan/data" = {
     device = "/dev/disk/by-uuid/24168c5b-d76c-46ef-a520-a1d7fb593956";
     fsType = "ext4";
-    options = [ 
-      "uid=1000"
-      "gid=100"
-      "umask=002"
+    options = [
+      "defaults"
       "nofail"
     ];
   };
+
+  networking.firewall.allowedTCPPortRanges = [
+    {
+      from = 3000;
+      to = 3100;
+    }
+    {
+      from = 8000;
+      to = 8100;
+    }
+  ];
 
   system.stateVersion = "25.11";
 }
