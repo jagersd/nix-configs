@@ -54,6 +54,7 @@
      rustc
      cargo
      nodejs_22
+     gimp
   ];
 
   programs.steam = {

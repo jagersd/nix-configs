@@ -15,6 +15,7 @@
     networkmanagerapplet
     pavucontrol
     wl-clip-persist
+    wl-clipboard
     hyprpaper
     hyprpolkitagent
     hypridle
@@ -22,5 +23,7 @@
     hyprpicker
     hyprpaper
     swaynotificationcenter
+    grim
+    slurp
   ];
 }
