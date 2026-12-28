@@ -1,25 +1,32 @@
 {
-  description = "A simple NixOS flake";
+  description = "NixOS configurations for my machines";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-25.11";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+
+    # Update the tag explicitly when choosing a newer stable release.
+    noctalia.url = "github:noctalia-dev/noctalia/v5.8.0";
+
+    # Keep the kernel's own nixpkgs input for compatibility and cache hits.
+    cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel/release";
   };
 
-  outputs = { self, nixpkgs, ... }@inputs: {
-    nixosConfigurations.nixvm = nixpkgs.lib.nixosSystem {
-      modules = [
-        ./hosts/vm/default.nix
-      ];
+  outputs = inputs@{ nixpkgs, ... }:
+    let
+      mkHost = modules: nixpkgs.lib.nixosSystem {
+        specialArgs = { inherit inputs; };
+        modules = [ ./modules/common ] ++ modules;
+      };
+    in
+    {
+      nixosConfigurations = {
+        vm = mkHost [ ./hosts/vm ./modules/containers ./modules/development ./modules/desktop ];
+        # Same VM and hardware, without any graphical modules.
+        vm-headless = mkHost [ ./hosts/vm ./modules/containers ./modules/development ];
+        personal-laptop = mkHost [ ./hosts/personal-laptop ./modules/containers ./modules/development ./modules/desktop ./modules/gaming ];
+        gaming-pc = mkHost [ ./hosts/gaming-pc ./modules/containers ./modules/development ./modules/desktop ./modules/gaming ./modules/cachyos ];
+        work-laptop = mkHost [ ./hosts/work-laptop ./modules/containers ./modules/development ./modules/desktop ];
+        server = mkHost [ ./hosts/server ./modules/containers ./modules/server ];
+      };
     };
-    nixosConfigurations."home-assistant" = nixpkgs.lib.nixosSystem {
-      modules = [
-	./hosts/home-assistant/default.nix
-      ]; 
-    };
-    nixosConfigurations.traveler = nixpkgs.lib.nixosSystem {
-      modules = [
-	./hosts/traveler/default.nix
-      ]; 
-    };
-  };
 }
