@@ -10,220 +10,290 @@ one host directory, and a few optional modules:
 
 | Flake output | Desktop | Development / mise | Steam | Other |
 | --- | --- | --- | --- | --- |
-| `vm` | Sway + Noctalia | yes | no | QEMU guest, UEFI |
+| `vm` | Sway + Noctalia | yes | no | QEMU guest |
 | `vm-headless` | no | yes | no | Same VM and hardware as `vm` |
-| `personal-laptop` | Sway + Noctalia | yes | yes | hardware and bootloader TBD |
-| `gaming-pc` | Sway + Noctalia | yes | yes | CachyOS BORE kernel; hardware and bootloader TBD |
-| `work-laptop` | Sway + Noctalia | yes | no | hardware and bootloader TBD |
-| `server` | no | no | no | SSH and persistent Docker service; hardware and bootloader TBD |
+| `personal-laptop` | Sway + Noctalia | yes | yes | hardware TBD |
+| `work-laptop` | Sway + Noctalia | yes | no | hardware TBD |
+| `gaming-pc` | Sway + Noctalia | yes | yes | AMD GPU, CachyOS BORE kernel; hardware TBD |
+| `server` | no | no | no | SSH, Caddy, persistent Docker; hardware TBD |
 
-Every host also includes rootless Docker and Docker Compose.
+Every host also includes Docker and Docker Compose, rootless by default.
 
 ```text
 flake.nix                 Inputs and the list of modules for each machine
-hosts/<name>/             Hostname, hardware, boot and host-specific settings
-modules/common/           Settings and user shared by every host
-modules/containers/       Rootless Docker and Docker Compose
-modules/desktop/          Sway, Noctalia, audio, portals and fallback config
+hosts/<name>/             Hostname, hardware and host-specific settings
+modules/common/           Settings, bootloader and user shared by every host
+modules/containers/       Docker, rootless or rootful per host
+modules/desktop/          Sway, Noctalia, audio, portals, fonts and fallback config
 modules/development/      mise
 modules/gaming/           Steam
-modules/cachyos/          CachyOS kernel and BORE scheduler
-modules/server/           SSH and server-specific Docker persistence
+modules/cachyos/          CachyOS kernel with BORE, and a standard kernel fallback
+modules/server/           SSH, Caddy and server-specific Docker persistence
+tests/evaluate.nix        Checks all hosts without building them
 ```
 
-**All five hardware files are placeholders.** They do not describe disks and
-are not ready to install until replaced with files generated on each machine.
-Only the VM has a bootloader selected. The physical hosts are starting points,
-not tested, install-ready configurations. `system.stateVersion` is initially
-`26.05` for a new installation; preserve the original value on an existing
-NixOS install and do not routinely change it when updating NixOS.
+**All five hardware files are placeholders** until replaced with files generated
+on each machine. All hosts use systemd-boot and are assumed to boot with UEFI.
+`system.stateVersion` is `26.11` for new installations; keep the original value
+for the life of an installation, also when updating NixOS.
 
-The shared username is currently `stefan`, based on the previous configuration;
-change it in `modules/common/default.nix`, `modules/containers/default.nix` and
-`modules/server/default.nix` if needed. The shared timezone is
-`Europe/Amsterdam` and locale is `en_US.UTF-8`;
-adjust them in the common module. No passwords, SSH private keys, Wi-Fi secrets,
-or other credentials belong in this repository or the Nix store.
+The username is `stefan`; change it in `modules/common`, `modules/containers`
+and `modules/server` if needed. No passwords, private keys, Wi-Fi secrets or
+other credentials belong in this repository or the Nix store.
 
-## Try it in a QEMU/KVM VM
+## Install the VM
 
-These are installation notes, **not an automatic disk partitioner**. Use a new,
-disposable VM disk; installing NixOS will overwrite whatever disk you select.
-Do not run the installation steps on your existing Linux machines unless you
-intend to install NixOS on them.
+This is also the rehearsal for the laptops, which are installed the same way.
 
 1. Create a QEMU/KVM VM with **UEFI/OVMF** firmware, networking, a virtio GPU
-   and a virtual disk. Boot a NixOS 26.05 installer ISO and get network access.
-   A working graphics setup is needed by Sway and Noctalia; the available 3D
+   and a new, empty disk. Sway and Noctalia need working graphics; the 3D
    acceleration options depend on your QEMU host.
-2. Following the [NixOS installation manual](https://nixos.org/manual/nixos/stable/#sec-installation),
-   partition and format the **VM's** disk, then mount the root filesystem at
-   `/mnt` and the EFI system partition at `/mnt/boot`. Verify the mounts and
-   target disk before proceeding. The provided VM configuration uses
-   systemd-boot and expects the EFI partition at `/boot`.
-3. Generate hardware settings for that VM (the installer does not magically
-   populate this repository):
+2. Boot the NixOS 26.11 **graphical** ISO. Open a terminal and check that it
+   booted with UEFI; this directory must exist:
 
    ```sh
-   sudo nixos-generate-config --root /mnt
+   ls /sys/firmware/efi
    ```
 
-4. Clone this branch into the installed system and replace its VM placeholder:
+3. Run the installer with these choices. **It erases the disk you select.**
+   - Username: `stefan`. The password you set is kept later on.
+   - Disk: erase disk, with **encryption enabled**. You type this passphrase at
+     every boot.
+   - Swap: none, unless you want to hibernate. This repository already enables
+     compressed swap in memory.
+   - Desktop: any, or none. This configuration replaces it.
+4. Reboot into the new system, get network access and clone the repository:
 
    ```sh
-   sudo git clone -b nixos-fresh-start <your-repository-url> /mnt/etc/nixos-config
-   sudo cp /mnt/etc/nixos/hardware-configuration.nix /mnt/etc/nixos-config/hosts/vm/hardware-configuration.nix
-   sudo git -C /mnt/etc/nixos-config add hosts/vm/hardware-configuration.nix
+   nix-shell -p git
+   git clone -b nixos-fresh-start <your-repository-url> ~/nixos-config
+   cd ~/nixos-config
    ```
 
-   Replace the URL with a remote containing this branch. If you have not yet
-   committed and pushed the branch, transfer your working tree by another
-   method instead. Review the generated file, particularly filesystem UUIDs.
-   Git-backed flakes include tracked files only: `git add` new files and the
-   generated hardware file before evaluating the flake. Staging is not a commit.
-5. From the installer, install and set a password for the normal user:
+5. Use the hardware file that the installer generated. It describes the disks,
+   including how to unlock the encrypted one:
 
    ```sh
-   sudo nixos-install --flake /mnt/etc/nixos-config#vm --no-root-passwd
-   sudo nixos-enter --root /mnt -c 'passwd stefan'
+   cp /etc/nixos/hardware-configuration.nix hosts/vm/hardware-configuration.nix
+   git add hosts/vm/hardware-configuration.nix
    ```
 
-   If you changed the username, use that name instead. The password is not
-   stored in this repository. Leave the installer, reboot into the VM, log in
-   as that user on a console, and start the desktop with `exec sway`.
-   There is deliberately no display manager or automatic login yet.
+   Flakes only see files that Git tracks, so always `git add` new files.
+   Staging is not a commit.
+6. If you chose a swap partition, look for its unlock setting. The installer puts
+   it in `configuration.nix`, not in the hardware file:
 
-The first install can take a while, especially if a cache is unavailable. The
-Noctalia cache in the system configuration only takes effect after activation;
-see **Caches** below if you want to use it for the initial build.
+   ```sh
+   grep boot.initrd.luks /etc/nixos/configuration.nix
+   ```
 
-After booting, make the cloned repo writable by your normal user as appropriate,
-then run updates from it. For example, for the default account:
+   Copy any line it prints into `hosts/vm/default.nix`.
+7. Switch to this configuration and reboot:
+
+   ```sh
+   nixos-rebuild switch --sudo --flake .#vm
+   sudo reboot
+   ```
+
+8. Enter the disk passphrase, log in on the console and start the desktop with
+   `exec sway`. There is deliberately no display manager.
+
+If it does not boot, choose the previous generation in the boot menu: that is the
+system the installer created. Once it works, commit the hardware file.
+`/etc/nixos` is no longer used, but keep it until then.
+
+## Things to try in the VM
 
 ```sh
-sudo chown -R stefan:users /etc/nixos-config
+# Apply a change you made in the repository
+nixos-rebuild switch --sudo --flake .#vm
+
+# Go back to the previous generation (or choose an older one in the boot menu)
+nixos-rebuild switch --sudo --rollback
+
+# Remove the desktop, then restore it
+nixos-rebuild switch --sudo --flake .#vm-headless
+nixos-rebuild switch --sudo --flake .#vm
 ```
 
-This changes only the cloned repository; do not apply it to `/etc` itself.
-The generated hardware file may contain device IDs or filesystem UUIDs; review
-it before committing it to a public repository.
+Switch to headless from a console, since it can interrupt a graphical session.
+The headless VM has no SSH; log in on its console. `server` is a separate
+machine, not a headless version of the VM.
+
+The boot menu shows the last 10 generations. A weekly cleanup removes
+generations older than 30 days, after which you can no longer roll back to them.
 
 ## Desktop, dotfiles and mise
 
 Sway uses the minimal `/etc/sway/config` fallback only if you have no
-`~/.config/sway/config`. It starts Noctalia, opens Alacritty with Super+Enter,
-and opens Noctalia's launcher with Super+D. Bring your own dotfiles whenever
-you want; this repo never overwrites your home configuration. In your own Sway
-config, start Noctalia with `exec noctalia` and include
-`/etc/sway/config.d/*` for NixOS's D-Bus/systemd session integration. Avoid
-starting a second Noctalia instance if your dotfiles already do it. See the
+`~/.config/sway/config`. This repo never overwrites your home configuration.
+The fallback uses the US `alt-intl` layout and these keys, among others:
+
+| Key | Action |
+| --- | --- |
+| Super+Enter | Alacritty |
+| Super+D | Noctalia launcher |
+| Super+Escape | Lock the screen |
+| Volume and brightness keys | Adjust in steps of 5% |
+
+In your own Sway config, start Noctalia once with `exec noctalia` and include
+`/etc/sway/config.d/*` for NixOS's D-Bus/systemd session integration. See the
 [Noctalia Sway documentation](https://docs.noctalia.dev/noctalia/compositor-settings/sway-scroll/).
+Noctalia comes from nixpkgs, so its version follows the NixOS release.
 
 `mise` is installed on development hosts; no language versions are selected
-here. Activate it in your zsh dotfiles, for example:
+here. Activate it in your zsh dotfiles with `eval "$(mise activate zsh)"`, then
+use your own mise configuration. Some runtimes need extra system libraries.
 
-```zsh
-eval "$(mise activate zsh)"
-```
+## Preparing the laptops
 
-Then use your own mise configuration or project-specific `mise.toml` files.
-Language plugins may require extra system libraries or build tools, depending
-on the runtime and whether a prebuilt binary is available.
+Follow the VM steps with the laptop's name instead of `vm`, so its own files are
+in `hosts/personal-laptop` or `hosts/work-laptop`. In addition:
 
-## Switching the VM to headless and back
+- Back up anything you want to keep; the installer erases the whole disk.
+- For the work laptop, check first that your employer allows it.
+- Encryption is chosen in the installer. This repository does not check it, so
+  verify it afterwards: `lsblk -f` should show `crypto_LUKS`.
 
-Both outputs use `hosts/vm` and its generated hardware file. From a running
-VM, in the repo:
+`/boot` is not encrypted. Losing the passphrase means losing the data, so store
+it safely.
+
+## Work laptop VPNs
+
+`hosts/work-laptop/vpn.nix` installs NetBird and OpenVPN support for
+NetworkManager. The profiles themselves are not managed by Nix, because the Nix
+store is readable by every user on the machine. Git ignores `.ovpn`, `.pfx` and
+`.pem` files; keep them outside this repository anyway.
+
+**NetBird:** log in once with `sudo netbird up`. If your company hosts its own
+server, add `--management-url <url>`. Check it with `netbird status`.
+
+**Azure with a client certificate:** Microsoft retired its Linux client in August
+2026, but the gateway also accepts standard OpenVPN.
+
+1. Download the VPN client profile package from the Azure gateway and open
+   `OpenVPN/vpnconfig.ovpn`. This is not the XML file the Azure client uses.
+2. Replace the certificate placeholder between `<cert>` and `</cert>` with your
+   client certificate, and `$PRIVATEKEY` between `<key>` and `</key>` with its
+   private key. If you only have a `.pfx` file, this extracts both:
+
+   ```sh
+   nix shell nixpkgs#openssl -c openssl pkcs12 -in client.pfx -nodes -out profileinfo.txt
+   ```
+
+   Delete `profileinfo.txt` afterwards; it contains the unencrypted key.
+3. Put a `#` in front of the `log openvpn.log` line.
+4. Import and connect:
+
+   ```sh
+   nmcli connection import type openvpn file vpnconfig.ovpn
+   nmcli connection up vpnconfig
+   ```
+
+See [Microsoft's instructions](https://learn.microsoft.com/en-us/azure/vpn-gateway/point-to-site-vpn-client-certificate-openvpn-linux)
+for details.
+
+**AWS:** import the `.ovpn` profile in the same way if you log in with a
+certificate or a password. Login through a browser (SAML) needs Amazon's own
+client, which is not packaged in nixpkgs.
+
+## Preparing the gaming PC
+
+Follow the VM steps with `gaming-pc` instead of `vm`; encryption is optional.
+Back up first if the disk holds anything you want to keep.
+
+It uses the [community CachyOS kernel](https://github.com/xddxdd/nix-cachyos-kernel)
+with the BORE scheduler. The AMD GPU needs no separate driver. For the first
+switch, use this command instead, so the kernel is downloaded and not compiled:
 
 ```sh
-sudo nixos-rebuild switch --flake .#vm-headless
-# To restore the desktop:
-sudo nixos-rebuild switch --flake .#vm
+sudo nix-shell -p git --run 'nixos-rebuild switch --flake .#gaming-pc \
+  --option extra-substituters https://cache.lantian.pub/lantian \
+  --option extra-trusted-public-keys lantian:WVGO7vsRMSEN+h7Lp7kv6SAmrkEXgUGbbXm7jMDjBuQ='
 ```
 
-The selected configuration persists across reboots. Switching away from a
-desktop can interrupt a graphical session, so use a VM console. The headless
-VM does not enable SSH by default; use its console to log in and switch back.
-The `server` output is a separate machine, not a headless version of the VM.
-
-## Preparing the other hosts
-
-When ready, generate each machine's own hardware file and replace the matching
-placeholder. Choose its bootloader and disk mounts, review the username and
-`system.stateVersion`, and configure GPU drivers if needed. Then follow the
-NixOS installation manual and use the matching flake output. Never reuse the
-VM's filesystem UUIDs on a physical machine. For existing NixOS systems, check
-the current bootloader, filesystem and state version before switching.
-
-The gaming PC selects the [community CachyOS kernel](https://github.com/xddxdd/nix-cachyos-kernel)
-using the BORE kernel scheduler. It is not an SCX userspace scheduler. It uses
-the kernel project's pinned nixpkgs overlay and binary-cache release branch.
-GPU drivers, kernel modules and anti-cheat compatibility depend on the actual
-hardware and games; test them when preparing that machine. Remove
-`./modules/cachyos` from the gaming PC's list in `flake.nix` to use the normal
-NixOS kernel instead. The personal laptop uses the normal kernel.
+If the kernel causes trouble, choose the `stock-kernel` entry in the boot menu to
+start the same system with the standard NixOS kernel. To drop CachyOS entirely,
+remove `./modules/cachyos` from this host in `flake.nix`. Some games with
+anti-cheat may not work with either kernel.
 
 ## Containers
 
-Every host includes rootless Docker, with Compose available as `docker compose`.
-Run Docker as your normal user, without `sudo`. Each user has a separate daemon,
-containers and images. The Docker client is pointed at the user's rootless
-socket through `DOCKER_HOST`; an already-set value is not replaced.
+Docker is rootless unless a host's `default.nix` says otherwise:
 
-After logging in, check the service and client:
-
-```sh
-systemctl --user status docker
-docker info
-docker compose version
+```nix
+fleet.containers.rootless = false;
 ```
 
-The rootless Docker service starts as a user service. On non-server hosts this
-configuration does not enable lingering, so it does not guarantee that the
-service or containers keep running after logout. Existing imperative lingering
-settings or other system policies can affect that behavior. Rootless networking,
-low-numbered ports, privileged containers and hardware access have limitations.
-No rootful Docker daemon or membership of the privileged `docker` group is
-configured.
+| | Rootless (default) | Rootful |
+| --- | --- | --- |
+| Daemon runs as | your user | root |
+| Access | your own socket, through `DOCKER_HOST` | `docker` group, effectively root |
+| Ports below 1024 | no, use a proxy | yes |
+| Status | `systemctl --user status docker` | `systemctl status docker` |
 
-## Server access and persistence
+The modes keep separate images, containers and volumes, so switching does not
+move your data. Log out and back in after switching. In both cases, run
+`docker` and `docker compose` without `sudo`.
 
-Before building the server, add at least one **public** SSH key to
-`hosts/server/authorized-keys.nix`. The build deliberately fails without one.
-SSH password and root login are disabled. Keep console access available until
-you have verified you can log in and use sudo; set a local user password during
-installation as for the VM.
+Rootless Docker starts when you log in. Only the server keeps it running after
+logout.
 
-On the server, `stefan` has lingering enabled, so the user's rootless Docker
-service can start at boot and remain running after logout. Verify this with:
+## Server
+
+Install it like the VM, but confirm first that it boots with UEFI.
+
+SSH accepts only keys; password and root login are disabled. Your public key is
+deliberately not in this repository, so NixOS does not manage it. Add it once,
+on the server's console as `stefan`:
 
 ```sh
-loginctl show-user "$USER" -p Linger
+mkdir -p -m 700 ~/.ssh
+nano ~/.ssh/authorized_keys   # one public key per line
+chmod 600 ~/.ssh/authorized_keys
 ```
 
-Containers themselves also need a restart policy such as `--restart unless-stopped`
-or an equivalent Compose policy to come back after a reboot or daemon restart.
-Expose only the ports you need and review the firewall for each service.
-Persistent container data should live on an explicitly configured, backed-up disk.
+To avoid typing the key, fetch the ones on your GitHub account and check them:
+
+```sh
+curl -fsS https://github.com/<your-username>.keys >> ~/.ssh/authorized_keys
+cat ~/.ssh/authorized_keys
+```
+
+The file survives rebuilds, but not a reinstall. Without it you can only log in
+on the console, so test SSH and sudo before you disconnect the screen.
+
+Caddy runs as a system service on ports 80 and 443 and forwards to rootless
+containers, which only need a high local port:
+
+```text
+internet -> Caddy (80/443) -> 127.0.0.1:8080 -> rootless container
+```
+
+1. Publish the container on localhost, e.g. `127.0.0.1:8080:80` in Compose.
+2. Add the site in `hosts/server/default.nix`:
+
+   ```nix
+   services.caddy.virtualHosts."app.example.com".extraConfig = ''
+     reverse_proxy 127.0.0.1:8080
+   '';
+   ```
+
+3. Rebuild. Caddy requests the HTTPS certificate itself, which requires the
+   domain to point to the server and ports 80/443 to be reachable from outside.
+
+Containers need a restart policy such as `restart: unless-stopped` to return
+after a reboot. Keep their data on a disk that is backed up.
 
 ## Updates and caches
 
-The flake lock pins all inputs. Update the NixOS and kernel inputs with
-`nix flake update` and review the resulting changes before rebuilding. Noctalia
-is additionally pinned to a stable **tag** in `flake.nix`; to move to a newer
-release, change that tag and run `nix flake update noctalia`. A lock update
-alone does not move it to a different release tag. The Noctalia input keeps
-its own nixpkgs revision, as recommended for its binary cache.
+`flake.lock` pins all inputs. Run `nix flake update`, review the changes, run
+the check below and rebuild. A new NixOS release comes out every six months and
+the old one loses support about a month later; to move, change the `nixpkgs`
+version in `flake.nix` and read the release notes. Leave `stateVersion` alone.
 
-The desktop configuration trusts Noctalia's Cachix cache; the gaming PC also
-trusts the CachyOS kernel maintainer's cache. Trusting a third-party cache means
-trusting its operator to supply binaries. These settings are effective only
-after the system is activated: for a first install, either build without them
-or consciously configure the relevant substituter and public key in the
-installer's Nix configuration before building. See the upstream
-[Noctalia instructions](https://docs.noctalia.dev/noctalia/getting-started/nixos/)
-and [CachyOS cache instructions](https://github.com/xddxdd/nix-cachyos-kernel/blob/master/docs/binary-cache.md)
-for the current cache details. Do not blindly trust unfamiliar caches.
+The gaming PC trusts the CachyOS kernel maintainer's binary cache, which means
+trusting its operator to supply binaries. No other third-party cache is used.
 
 ## Checking the configuration
 
@@ -233,7 +303,7 @@ From a machine with Nix and flakes enabled, run:
 nix eval --impure --json --file tests/evaluate.nix
 ```
 
-This evaluates the six configurations using **test-only** fake disk settings,
-a test platform, and a dummy server key. It checks the module combinations and
-system assertions without building or installing anything. It does not validate
-your real disks, hardware drivers, graphical session, containers, or VM boot.
+This evaluates every host, plus a rootful Docker variant, with a **test-only**
+file system. It checks the module combinations and system assertions
+without building or installing anything. It does not validate your real disks,
+hardware, graphical session, containers or boot.

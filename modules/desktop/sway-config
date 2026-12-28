@@ -2,6 +2,11 @@
 set $mod Mod4
 set $term alacritty
 
+input type:keyboard {
+    xkb_layout us
+    xkb_variant alt-intl
+}
+
 output * bg #242424 solid_color
 
 # Includes NixOS's D-Bus and systemd session integration.
@@ -13,6 +18,13 @@ bindsym $mod+d exec noctalia msg panel-toggle launcher
 bindsym $mod+Shift+q kill
 bindsym $mod+Shift+c reload
 bindsym $mod+Shift+e exec swaynag -t warning -m 'Exit Sway?' -B 'Exit' 'swaymsg exit'
+bindsym $mod+Escape exec swaylock -f -c 242424
+bindsym --locked XF86AudioRaiseVolume exec wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+
+bindsym --locked XF86AudioLowerVolume exec wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-
+bindsym --locked XF86AudioMute exec wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle
+bindsym --locked XF86MonBrightnessUp exec brightnessctl set 5%+
+bindsym --locked XF86MonBrightnessDown exec brightnessctl set 5%-
+
 bindsym $mod+h focus left
 bindsym $mod+j focus down
 bindsym $mod+k focus up

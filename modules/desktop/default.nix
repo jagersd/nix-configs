@@ -1,6 +1,7 @@
-{ inputs, lib, pkgs, ... }:
+{ lib, pkgs, ... }:
 {
-  imports = [ inputs.noctalia.nixosModules.default ];
+  # Allows apps such as Steam and Slack on desktop hosts.
+  nixpkgs.config.allowUnfree = true;
 
   programs.sway = {
     enable = true;
@@ -11,12 +12,6 @@
   programs.noctalia = {
     enable = true;
     recommendedServices.enable = true;
-  };
-
-  # The upstream cache is optional and can avoid building the shell locally.
-  nix.settings = {
-    extra-substituters = [ "https://noctalia.cachix.org" ];
-    extra-trusted-public-keys = [ "noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4=" ];
   };
 
   # Used only when there is no ~/.config/sway/config. Personal dotfiles win.
@@ -35,6 +30,11 @@
     wlr.enable = true;
     extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
   };
+
+  fonts.packages = with pkgs; [
+    nerd-fonts.jetbrains-mono
+    font-awesome
+  ];
 
   environment.systemPackages = with pkgs; [ alacritty firefox ];
 }

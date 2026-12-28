@@ -3,3 +3,8 @@ secrets/
 **/secrets.nix
 *.secret
 .env
+
+# VPN profiles and certificates can contain private keys
+*.ovpn
+*.pfx
+*.pem

@@ -1,12 +1,28 @@
-{ pkgs, ... }:
+{ config, lib, ... }:
+let
+  cfg = config.fleet.containers;
+in
 {
-  virtualisation.docker.rootless = {
-    enable = true;
-    setSocketVariable = true;
-    # Docker's CLI package includes the Compose plugin for `docker compose`.
-    package = pkgs.docker.override { composeSupport = true; };
+  options.fleet.containers.rootless = lib.mkOption {
+    type = lib.types.bool;
+    default = true;
+    description = ''
+      Run Docker as the normal user. Set to false in a host's default.nix to
+      use the system-wide root daemon instead.
+    '';
   };
 
-  # Rootless containers need subordinate user and group IDs.
-  users.users.stefan.autoSubUidGidRange = true;
+  config = lib.mkMerge [
+    (lib.mkIf cfg.rootless {
+      virtualisation.docker.rootless = {
+        enable = true;
+        setSocketVariable = true;
+      };
+    })
+
+    (lib.mkIf (!cfg.rootless) {
+      virtualisation.docker.enable = true;
+      users.users.stefan.extraGroups = [ "docker" ];
+    })
+  ];
 }

@@ -2,10 +2,7 @@
   description = "NixOS configurations for my machines";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
-
-    # Update the tag explicitly when choosing a newer stable release.
-    noctalia.url = "github:noctalia-dev/noctalia/v5.8.0";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
 
     # Keep the kernel's own nixpkgs input for compatibility and cache hits.
     cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel/release";

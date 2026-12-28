@@ -1,7 +1,11 @@
 { ... }:
 {
-  imports = [ ./hardware-configuration.nix ];
+  imports = [ ./hardware-configuration.nix ./vpn.nix ];
   networking.hostName = "work-laptop";
-  # Choose a bootloader and any GPU-specific settings when preparing this host.
-  system.stateVersion = "26.05";
+
+  # Compressed swap in memory; works with or without a swap partition.
+  zramSwap.enable = true;
+
+  # Set once on first install; do not change this during ordinary updates.
+  system.stateVersion = "26.11";
 }
