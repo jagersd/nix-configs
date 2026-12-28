@@ -25,7 +25,7 @@ hosts/<name>/             Hostname, hardware and host-specific settings
 modules/common/           Settings, bootloader and user shared by every host
 modules/containers/       Docker, rootless or rootful per host
 modules/desktop/          Sway, Noctalia, audio, portals, fonts and fallback config
-modules/development/      mise
+modules/development/      mise, fzf and nix-search-tv
 modules/gaming/           Steam
 modules/cachyos/          CachyOS kernel with BORE, and a standard kernel fallback
 modules/server/           SSH, Caddy and server-specific Docker persistence
@@ -144,6 +144,15 @@ Noctalia comes from nixpkgs, so its version follows the NixOS release.
 `mise` is installed on development hosts; no language versions are selected
 here. Activate it in your zsh dotfiles with `eval "$(mise activate zsh)"`, then
 use your own mise configuration. Some runtimes need extra system libraries.
+
+To search Nix packages and NixOS options without a browser, add this alias to
+your zsh dotfiles and run `ns`. The first run downloads an index.
+
+```zsh
+alias ns="nix-search-tv print | fzf --preview 'nix-search-tv preview {}' --scheme history"
+```
+
+Results may come from a newer NixOS branch than the one installed here.
 
 ## Preparing the laptops
 
