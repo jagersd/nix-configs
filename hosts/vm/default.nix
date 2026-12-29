@@ -8,6 +8,11 @@
     WLR_NO_HARDWARE_CURSORS=1;
   };
 
+#  environment.systemPackages = with pkgs; [
+#    discord
+#    signal-desktop
+#  ];
+
   zramSwap.enable = true;
   services.openssh = {
     enable = true;

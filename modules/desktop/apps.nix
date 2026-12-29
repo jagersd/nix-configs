@@ -9,6 +9,7 @@
     nemo-with-extensions
     file-roller # archives, also from Nemo
     gnome-disk-utility
+    baobab
 
     # Viewers and media
     papers # PDF
