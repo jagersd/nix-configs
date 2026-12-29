@@ -17,13 +17,43 @@
     in
     {
       nixosConfigurations = {
-        vm = mkHost [ ./hosts/vm ./modules/containers ./modules/development ./modules/desktop ];
-        # Same VM and hardware, without any graphical modules.
-        vm-headless = mkHost [ ./hosts/vm ./modules/containers ./modules/development ];
-        personal-laptop = mkHost [ ./hosts/personal-laptop ./modules/containers ./modules/development ./modules/desktop ./modules/gaming ];
-        gaming-pc = mkHost [ ./hosts/gaming-pc ./modules/containers ./modules/development ./modules/desktop ./modules/gaming ./modules/cachyos ];
-        work-laptop = mkHost [ ./hosts/work-laptop ./modules/containers ./modules/development ./modules/desktop ];
-        server = mkHost [ ./hosts/server ./modules/containers ./modules/server ];
+        vm = mkHost [
+          ./hosts/vm
+          ./modules/containers
+          ./modules/development
+          ./modules/desktop
+        ];
+        vm-headless = mkHost [
+          ./hosts/vm
+          ./modules/containers
+          ./modules/development
+        ];
+        personal-laptop = mkHost [
+          ./hosts/personal-laptop
+          ./modules/containers
+          ./modules/development
+          ./modules/desktop
+          ./modules/gaming
+        ];
+        gaming-pc = mkHost [
+          ./hosts/gaming-pc
+          ./modules/containers
+          ./modules/development
+          ./modules/desktop
+          ./modules/gaming
+          ./modules/cachyos
+        ];
+        work-laptop = mkHost [
+          ./hosts/work-laptop
+          ./modules/containers
+          ./modules/development
+          ./modules/desktop
+        ];
+        server = mkHost [
+          ./hosts/server
+          ./modules/containers
+          ./modules/server
+        ];
       };
     };
 }
