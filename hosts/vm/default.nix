@@ -4,6 +4,10 @@
   networking.hostName = "nixvm";
   services.qemuGuest.enable = true;
 
+  environment.sessionVariables = {
+    WLR_NO_HARDWARE_CURSORS=1;
+  };
+
   zramSwap.enable = true;
   services.openssh = {
     enable = true;

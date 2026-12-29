@@ -2,14 +2,12 @@
 {
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
 
-  # Remove old generations so they do not fill the disk or /boot.
   nix.gc = {
     automatic = true;
     dates = "weekly";
     options = "--delete-older-than 30d";
   };
 
-  # All hosts are assumed to boot with UEFI and have the EFI partition at /boot.
   boot.loader.systemd-boot = {
     enable = true;
     configurationLimit = 10;
@@ -19,7 +17,6 @@
   networking.networkmanager.enable = true;
 
   time.timeZone = "Europe/Amsterdam";
-  # English system language with Dutch dates, currency, paper size and so on.
   i18n.defaultLocale = "en_US.UTF-8";
   i18n.extraLocaleSettings = lib.genAttrs [
     "LC_ADDRESS"
