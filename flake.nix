@@ -48,6 +48,7 @@
           ./modules/containers
           ./modules/development
           ./modules/desktop
+          ./modules/virtualization
         ];
         server = mkHost [
           ./hosts/server

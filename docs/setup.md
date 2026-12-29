@@ -27,6 +27,7 @@ modules/containers/       Docker, rootless or rootful per host
 modules/desktop/          Sway, Noctalia, audio, portals, fonts and fallback config
 modules/development/      mise, fzf and nix-search-tv
 modules/gaming/           Steam
+modules/virtualization/   Virtual machines with virt-manager
 modules/cachyos/          CachyOS kernel with BORE, and a standard kernel fallback
 modules/server/           SSH, Caddy and server-specific Docker persistence
 tests/evaluate.nix        Checks all hosts without building them
