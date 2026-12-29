@@ -39,9 +39,13 @@
   };
   programs.zsh.enable = true;
 
+  environment.variables = {
+    EDITOR = "vim";
+    VISUAL = "vim";
+  };
+
   environment.systemPackages = with pkgs; [
     git
-    neovim
     curl
     wget
     htop

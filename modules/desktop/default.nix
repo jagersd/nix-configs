@@ -1,5 +1,7 @@
 { lib, pkgs, ... }:
 {
+  imports = [ ./apps.nix ];
+
   # Allows apps such as Steam and Slack on desktop hosts.
   nixpkgs.config.allowUnfree = true;
 
@@ -36,11 +38,4 @@
     wlr.enable = true;
     extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
   };
-
-  fonts.packages = with pkgs; [
-    nerd-fonts.jetbrains-mono
-    font-awesome
-  ];
-
-  environment.systemPackages = with pkgs; [ alacritty firefox ];
 }
