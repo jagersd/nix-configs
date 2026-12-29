@@ -1,20 +1,16 @@
 { pkgs, ... }:
 {
   environment.systemPackages = with pkgs; [
-    # Language runtimes are selected with mise, not installed system-wide here.
     mise
-
-    # Search Nix packages and options in the terminal; see docs/setup.md.
     fzf
     nix-search-tv
-
-    # Tools that Neovim plugins use to build and install things.
     gcc
     gnumake
     tree-sitter
     unzip
-
     tmux
+    starship
+    nixd
   ];
 
   # Lets ready-made Linux programs run, such as runtimes installed by mise.
@@ -23,13 +19,10 @@
   programs.nix-ld = {
     enable = true;
     libraries = with pkgs; [
-      stdenv.cc.cc.lib # C++ runtime, needed by Node
+      stdenv.cc.cc.lib
       expat
       glib
-      icu # .NET
-      krb5 # .NET
       libffi
-      libxcrypt-legacy # older Python and Ruby builds
       ncurses
       readline
       sqlite
