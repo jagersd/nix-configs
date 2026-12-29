@@ -7,6 +7,14 @@
     # Search Nix packages and options in the terminal; see docs/setup.md.
     fzf
     nix-search-tv
+
+    # Tools that Neovim plugins use to build and install things.
+    gcc
+    gnumake
+    tree-sitter
+    unzip
+
+    tmux
   ];
 
   # Lets ready-made Linux programs run, such as runtimes installed by mise.
