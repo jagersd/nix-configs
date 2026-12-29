@@ -14,6 +14,12 @@
     recommendedServices.enable = true;
   };
 
+  # Graphical login screen; it lists Sway as the session to start.
+  services.displayManager.noctalia-greeter = {
+    enable = true;
+    settings.keyboard.layout = "us";
+  };
+
   # Used only when there is no ~/.config/sway/config. Personal dotfiles win.
   environment.etc."sway/config".source = lib.mkForce ./sway-config;
 

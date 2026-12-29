@@ -95,8 +95,9 @@ This is also the rehearsal for the laptops, which are installed the same way.
    sudo reboot
    ```
 
-8. Enter the disk passphrase, log in on the console and start the desktop with
-   `exec sway`. There is deliberately no display manager.
+8. Enter the disk passphrase, then log in as `stefan` on the login screen with
+   Sway as the session. If the screen stays black, press Ctrl+Alt+F2 for a text
+   console.
 
 If it does not boot, choose the previous generation in the boot menu: that is the
 system the installer created. Once it works, commit the hardware file.

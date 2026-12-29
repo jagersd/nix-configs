@@ -30,6 +30,8 @@ let
     in
       assert c.programs.sway.enable == desktop;
       assert c.programs.noctalia.enable == desktop;
+      assert c.services.displayManager.noctalia-greeter.enable == desktop;
+      assert c.services.greetd.enable == desktop;
       assert c.programs.steam.enable == gaming;
 
       # Exactly one Docker daemon; only the root one uses the docker group.
